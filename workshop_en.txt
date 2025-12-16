@@ -35,11 +35,12 @@ You can add up to 102 extra slots. Combined with the game's built-in 6 slots, yo
 I think 108 slots should be enough for most people!
 
 [h2]Installation[/h2]
-This MOD requires the following dependencies:  
+This mod requires the following dependencies:  
 • [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3613297900]JmcModLib[/url]  
-• [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3589088839]Harmony[/url]  
 
-Please make sure these two dependencies load *before* this MOD.
+This mod is required for proper functionality, but there is no load-order dependency between them—both mods only need to be enabled.  
+If the dependency is not enabled or not subscribed, a popup reminder will appear. The popup behavior is based on the  
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3624342813] Order-Independent Dependency Template[/url].
 
 If you want to modify the extra save slot count in-game, please install:  
 • [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3595729494]ModSetting[/url]
@@ -52,9 +53,20 @@ This MOD does not permanently delete any save files when removing slots, so you 
 • [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3614076662]Workshop Page[/url]  
 • [url=https://www.bilibili.com/video/BV1V4URBPER7/?share_source=copy_web]Demo Video[/url]
 
+[h2]Known Issues[/h2]
+[list]
+[*] When the overwritten slot is currently selected, you need to switch to another slot once to refresh the UI.
+[*] When using hot start (i.e., the mod’s first launch in-game), the extra backup list may fail to generate correctly. Please restart the game if needed.
+[/list]
+
+
 [h2]Others[/h2]
 [list]
 [*] This MOD includes `.csv` localization files for all languages supported by the game. If you are not satisfied with a translation, feel free to edit the corresponding `.csv` in the `Lang` folder.
-[*] For feedback or discussion, you may join the QQ group: [url=http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=Kii1sz9bmNmgEgnmsasbKn6h3etgSoQR]Click to Join (617674584)[/url]
 [*] If you have any issues or suggestions, feel free to leave a message in the discussion area. If this MOD helps you, a Star or a Like would be greatly appreciated!
 [/list]
+
+If you are using this mod, feel free to join the community to share feedback and discuss:
+
+[url=http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=Kii1sz9bmNmgEgnmsasbKn6h3etgSoQR&authKey=Hni0nbFlbd%2BfDZ1GoklCdtHw4r79SuEsHvz9Pi4qs020w1f8D2DHD8EEnNN1OXo6&noverify=0&group_code=617674584]Click to join the group (617674584)[/url]  
+[url=https://discord.gg/pnrpRmU2]Discord link[/url]

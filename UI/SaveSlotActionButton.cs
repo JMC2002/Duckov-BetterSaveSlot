@@ -8,6 +8,7 @@ using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using JmcModLib.UI;
 
 namespace BetterSaveSlot.UI
 {
@@ -25,7 +26,7 @@ namespace BetterSaveSlot.UI
         private static readonly MethodAccessor RefreshMethodAccessor =
             MethodAccessor.Get(typeof(SaveSlotSelectionButton), "Refresh");
         private static readonly MethodAccessor GetBackupPathAccessor =
-            MethodAccessor.Get(typeof(SavesSystem), "GetBackupPathByIndex", new[] { typeof(int), typeof(int) });
+            MethodAccessor.Get(typeof(SavesSystem), "GetBackupPathByIndex", [typeof(int), typeof(int)]);
         private static readonly Func<int, int, string> GetBackupPathDelegate =
             (Func<int, int, string>)GetBackupPathAccessor.TypedDelegate!;
 
@@ -106,22 +107,33 @@ namespace BetterSaveSlot.UI
                     // --- 弹出警告 ---
                     ModLogger.Info($"目标 Slot {targetSlot} 已存在，请求用户确认...");
 
+                    // 使用具名参数调用，代码可读性更强
                     SimpleConfirmUI.Show(
-                        transform,
-                        $"<color=yellow>{L10n.Get("警告")}: {L10n.Get("覆盖存档")}</color>\n\n" +
-                        L10n.GetF("粘贴警告1", null, targetSlot) + "\n" +
-                        $"{L10n.Get("粘贴警告2")}\n" +
-                        L10n.Get("粘贴警告3"),
+                        contextObject: transform, // 用于寻找 Canvas
+                        message: $"<color=yellow>{L10n.Get("警告")}: {L10n.Get("覆盖存档")}</color>\n\n" +
+                                 L10n.GetF("粘贴警告1", null, targetSlot) + "\n" +
+                                 $"{L10n.Get("粘贴警告2")}\n" +
+                                 L10n.Get("粘贴警告3"),
                         onConfirm: () =>
                         {
                             DoPaste(sourceSlot, targetSlot);
                         },
+                        // 2. 关键点：传入 styleTemplate。
+                        // 既然你是在一个 UI 按钮或者界面脚本里调用，直接传 'this' 即可。
+                        // 弹窗会自动从 'this' 身上或子物体找字体，保持风格一致。
+                        styleTemplate: this,
+
                         onCancel: () =>
                         {
                             ModLogger.Info("用户取消了覆盖操作。");
-                            // 取消后是否要重置源选择
-                            // CopyStateManager.ClearSource(); 
-                        }
+                        },
+
+                        // 3. 传入本地化后的按钮文字 (库现在不负责翻译了)
+                        confirmText: L10n.Get("覆盖存档"), // 或者 L10n.Get("确认")
+                        cancelText: L10n.Get("取消操作"),  // 或者 L10n.Get("取消")
+
+                        // 4. (可选) 确认为红色警告色
+                        confirmColor: Color.red
                     );
                 }
                 else
@@ -240,28 +252,24 @@ namespace BetterSaveSlot.UI
 
             ModLogger.Debug($"正在创建按钮 -> 父物体: {slotScript.name}, 槽位Index: {slotIndex}");
 
-            // 3. 寻找模板
-            var templates = Resources.FindObjectsOfTypeAll<ContinueButton>();
-            if (templates == null || templates.Length == 0)
-                templates = UnityEngine.Object.FindObjectsOfType<ContinueButton>(true);
 
-            if (templates == null || templates.Length == 0) return;
+            var simpleBtn = SimpleButton.Create<ContinueButton>(
+                parent: slotScript.gameObject,
+                text: "",      // 后面由UpdateDisplay更新
+                onClick: null, // 这里不需要点击回调，因为 SaveSlotActionButton 会处理
+                font: null,    // 传 null 让它沿用模板的字体
+                width: 100f,
+                height: 40f,
+                anchor: new Vector2(1, 0.5f) // 右对齐，垂直居中
+            );
 
-            // 4. 实例化
-            GameObject newBtnObj = UnityEngine.Object.Instantiate(templates[0].gameObject, slotScript.transform);
-            newBtnObj.name = ModBtnName;
-            UnityEngine.Object.DestroyImmediate(newBtnObj.GetComponent<ContinueButton>());
+            // SimpleButton 默认把 anchoredPosition 设为 (0,0)，需要左移 20
+            simpleBtn.Rect.anchoredPosition = new Vector2(-20, 0);
 
-            // 5. 布局
-            RectTransform rect = newBtnObj.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(1, 0.5f);
-            rect.anchorMax = new Vector2(1, 0.5f);
-            rect.pivot = new Vector2(1, 0.5f);
-            rect.anchoredPosition = new Vector2(-20, 0);
-            rect.sizeDelta = new Vector2(100, 40);
+            // 设置名字 (用于第1步的防止重复检查)
+            simpleBtn.gameObject.name = ModBtnName;
 
-            // 6. 挂载逻辑
-            var actionScript = newBtnObj.AddComponent<SaveSlotActionButton>();
+            var actionScript = simpleBtn.gameObject.AddComponent<SaveSlotActionButton>();
             if (actionScript == null)
             {
                 ModLogger.Error($"严重错误：SaveSlotActionButton 组件挂载失败！");

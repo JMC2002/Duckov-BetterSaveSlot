@@ -1,41 +1,29 @@
 ﻿using BetterSaveSlot.Core;
-using BetterSaveSlot.Patches;
-using BetterSaveSlot.UI;
-using JmcModLib.Core;
-using JmcModLib.Utils;
+using Duckov.Modding;
+using UnityEngine;
 
 namespace BetterSaveSlot
 {
-    public class ModBehaviour : Duckov.Modding.ModBehaviour
+    public class ModBehaviour : DependencyModLoader
     {
-        private readonly HarmonyHelper harmonyHelper = new($"{VersionInfo.Name}");
-        private void OnEnable()
+        protected override ModDependency[] GetDependencies()
         {
-        }
-        private void OnDisable()
-        {
-            ModLogger.Info("Mod 即将禁用，配置已保存");
-            harmonyHelper.OnDisable();
-        }
-
-        protected override void OnAfterSetup()
-        {
-            ModRegistry.Register(true, info, VersionInfo.Name, VersionInfo.Version)?
-                       .RegisterL10n()
-                       .RegisterLogger(uIFlags: LogConfigUIFlags.All)
-                       .Done();
-            harmonyHelper.OnEnable();
-            // BackupInvokerExpansionPatch.ReapplyAll(); // 没写好热启动，算了就这样凑合用吧，反正也没几个人用
-            SaveSlotActionButton.ReapplyAll();
-            // L10n.LanguageChanged += SaveSlotSelectionButtonPatch.OnLanguegeChanged;
+            // 这里是所有的前置依赖项，在加载完前置后才会加载实际的脚本
+            return
+            [
+                new ModDependency("JmcModLib", 3613297900),
+            ];
         }
 
-        protected override void OnBeforeDeactivate()
+        // 挂载实际业务脚本
+        protected override MonoBehaviour CreateImplementation(ModManager master, ModInfo info)
         {
-            // L10n.LanguageChanged -= SaveSlotSelectionButtonPatch.OnLanguegeChanged;
-            SaveSlotExpansionPatch.Cleanup();
-            SaveSlotActionButton.Cleanup();
-            ModLogger.Info("Mod 已禁用，配置已保存");
+            // 挂载组件
+            var impl = this.gameObject.AddComponent<ModBehaviourImpl>();
+
+            impl.Setup(master, info);
+
+            return impl;
         }
     }
 }

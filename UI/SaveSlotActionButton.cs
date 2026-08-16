@@ -54,7 +54,8 @@ namespace BetterSaveSlot.UI
                 }
                 catch
                 {
-                    _backupListCount = 5;
+                    // 与游戏 SavesSystem.BackupListCount(const 10) 对齐
+                    _backupListCount = 10;
                 }
             }
             L10n.LanguageChanged += OnLanguegeChanged;
@@ -193,6 +194,13 @@ namespace BetterSaveSlot.UI
                     string targetDir = Path.GetDirectoryName(targetFull);
                     if (!Directory.Exists(targetDir)) Directory.CreateDirectory(targetDir);
                     File.Copy(srcFull, targetFull, true);
+
+                    // File.Copy 绕过了 ES3 内存缓存；若目标为当前槽，UI(Refresh) 仍会读到旧数据，
+                    // 必须重载该文件的 ES3 缓存。注意：ES3 缓存字典以 settings.path 原始字符串为 key，
+                    // 游戏读写存档统一用 GetFilePath/GetBackupPathByIndex 的相对路径原串，
+                    // 因此这里必须传 targetRelPath 而非绝对路径，否则 key 不匹配缓存不会生效
+                    try { ES3.CacheFile(targetRelPath); }
+                    catch (Exception ex) { ModLogger.Warn($"重载ES3缓存失败 {fileDesc}: {ex.Message}"); }
                 }
                 catch (Exception ex) { ModLogger.Error($"复制失败 {fileDesc}: {ex.Message}"); }
             }

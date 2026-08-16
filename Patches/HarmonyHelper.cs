@@ -32,7 +32,7 @@ namespace BetterSaveSlot.Patches
 
         private void OnConfigChanged()
         {
-            ModLogger.Info("检测到配置更新，正在刷新 Harmony 补丁{PatchId}...");
+            ModLogger.Info($"检测到配置更新，正在刷新 Harmony 补丁{patchId}...");
 
             // 完全重新加载：先禁用再启用
             OnDisable();

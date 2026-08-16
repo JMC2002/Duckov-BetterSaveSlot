@@ -43,6 +43,8 @@
     <Reference Include="$(DuckovManagedPath)\TeamSoda.*" />
     <Reference Include="$(DuckovManagedPath)\ItemStatsSystem.dll" />
     <Reference Include="$(DuckovManagedPath)\SodaLocalization.dll" />
+    <!-- ES3缓存重载修复调用 ES3.CacheFile，需要 EasySave3 编译引用 -->
+    <Reference Include="$(DuckovManagedPath)\EasySave3.dll" />
     <Reference Include="JmcModLib">
       <HintPath>$(DuckovModPath)JmcModLib\JmcModLib.dll</HintPath>
     </Reference>

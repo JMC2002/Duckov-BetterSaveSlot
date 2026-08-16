@@ -53,13 +53,15 @@ namespace BetterSaveSlot.Patches
         }
 
         // =========================================================
-        // 热重载入口，没生效，算了问题不大
+        // 热重载入口：模组在游戏运行中启用时，已存在的实例早已错过 Awake 补丁，
+        // 对场景内所有存活实例补应用。注意 FindObjectOfType 找不到未激活对象
+        // (备份下拉面板默认隐藏)，必须用 Resources.FindObjectsOfTypeAll 并过滤预制体资产
         // =========================================================
         public static void ReapplyAll()
         {
-            var invoker = UnityEngine.Object.FindObjectOfType<SavesBackupRestoreInvoker>();
-            if (invoker != null)
+            foreach (var invoker in Resources.FindObjectsOfTypeAll<SavesBackupRestoreInvoker>())
             {
+                if (invoker == null || !invoker.gameObject.scene.IsValid()) continue;
                 ModLogger.Info("热重载检测：正在重新应用备份菜单补丁...");
                 ApplyLogic(invoker);
             }
